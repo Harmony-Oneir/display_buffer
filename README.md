@@ -34,3 +34,20 @@ sudo grep -oE '/[^ ]+\.so' /proc/$P/maps | sort -u | grep -E "allocator|composer
 /vendor/lib64/libdisplay_buffer_vdi_impl.z.so
 /vendor/lib64/libdisplay_buffer_vendor.z.so
 ```
+
+## Результаты тестов (QEMU)
+
+## Display Buffer
+
+| Тест | Результат |
+|---|---|
+| `hdf_disp_buffer_unittest` | 25 / 58 ✅ |
+
+Поддержка форматов в `AllocMem`:
+
+| Работает | Не работает |
+|---|---|
+| RGBX_8888, RGBA_8888, BGRA_8888 | RGB_888; 4444 и 5551 (RGB/BGR); NV12, NV21, I420, YV12 |
+
+Падения `ReAllocMem*`, `PassthroughTest`, `CloneDmaBufferHandle001` и части `AllocMemTest*`
+связаны с теми же неподдерживаемыми форматами.
