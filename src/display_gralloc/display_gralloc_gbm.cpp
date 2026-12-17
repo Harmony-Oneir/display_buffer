@@ -250,9 +250,11 @@ static int32_t DmaBufferSync(const BufferHandle *handle, bool start)
     }
     int retry = 6;
     int ret;
+    // oneir: ioctl возвращает -1 и код в errno; повторять только при EAGAIN/EINTR
+    // (раньше сравнение с -EAGAIN никогда не срабатывало, и sync всегда выполнялся 7 раз)
     do {
         ret = ioctl(handle->fd, DMA_BUF_IOCTL_SYNC, &syncPrm);
-    } while ((retry--) && (ret != -EAGAIN) && (ret != -EINTR));
+    } while (ret < 0 && (errno == EAGAIN || errno == EINTR) && retry-- > 0);
 
     if (ret < 0) {
         DISPLAY_LOGE("sync failed");
